@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Something I needed to say</title>
+
+  <!-- Google Fonts: Dancing Script, Caveat (Outside UI) & Cairo (Arabic Letter Only) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Caveat:wght@500;600;700&family=Dancing+Script:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-dark: #0f051c;
+      --bg-mid: #1a0b2e;
+      --bg-light: #24113d;
+      --gold: #f5d576;
+      --gold-soft: rgba(245, 213, 118, 0.44);
+      --gold-glow: rgba(245, 213, 118, 0.28);
+      --env-1: #ead4c4;
+      --env-2: #dec5b3;
+      --env-3: #d2b49e;
+      --wax-1: #cf2e2e;
+      --wax-2: #9e1919;
+      --wax-3: #660c0c;
+      --ink: #4a2f27;
+      --ink-muted: #7c5b50;
+      --letter-bg: #fdf8ef;
+      --letter-border: rgba(196, 158, 118, 0.45);
+      --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-flap: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 38%, var(--bg-light) 0%, var(--bg-mid) 46%, var(--bg-dark) 100%);
+      color: var(--gold);
+      font-family: "Dancing Script", cursive;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+    }
+
+    /* Ambient Starfield */
+    .stars-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff9e6;
+      opacity: 0;
+      animation: twinkle var(--duration, 4s) ease-in-out var(--delay, 0s) infinite;
+      box-shadow: 0 0 6px rgba(245, 213, 118, 0.65);
+    }
+
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 0.08;
+        transform: scale(0.75);
+      }
+      50% {
+        opacity: var(--max-opacity, 0.92);
+        transform: scale(1.18);
+      }
+    }
+
+    /* Falling Rose Petals Layer */
+    .petals-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -40px;
+      width: 14px;
+      height: 10px;
+      border-radius: 70% 0 70% 30%;
+      background: linear-gradient(135deg, #f9b4cb 0%, #e05b88 60%, #b53361 100%);
+      opacity: 0;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
+      animation: fallPetal var(--fall-duration, 6s) linear var(--fall-delay, 0s) forwards;
+    }
+
+    @keyframes fallPetal {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(var(--petal-scale, 1));
+      }
+      12% {
+        opacity: 0.88;
+      }
+      85% {
+        opacity: 0.72;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--drift-x, 80px), calc(100dvh + 80px), 0)
+          rotate(var(--spin, 420deg)) scale(var(--petal-scale, 1));
+      }
+    }
+
+    /* Main Centered Scene */
+    .scene {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 540px;
+      min-height: 100dvh;
+      padding: clamp(20px, 4vh, 36px) 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(24px, 5vh, 42px);
+      transition: transform 0.65s var(--ease-out-smooth), opacity 0.55s ease, filter 0.55s ease;
+    }
+
+    .scene.is-open {
+      transform: scale(0.92) translateY(20px);
+      opacity: 0.32;
+      filter: blur(2px);
+      pointer-events: none;
+    }
+
+    /* Top Heading */
+    .heading-wrap {
+      text-align: center;
+      width: 100%;
+    }
+
+    .top-heading {
+      font-family: "Dancing Script", cursive;
+      font-weight: 600;
+      font-style: italic;
+      font-size: clamp(2rem, 7.2vw, 2.85rem);
+      color: var(--gold);
+      line-height: 1.25;
+      text-shadow:
+        0 2px 18px var(--gold-glow),
+        0 4px 26px rgba(0, 0, 0, 0.6);
+      letter-spacing: 0.01em;
+    }
+
+    /* Envelope Wrapper with 3D Perspective */
+    .envelope-stage {
+      position: relative;
+      width: min(92vw, 440px);
+      aspect-ratio: 1.56 / 1;
+      perspective: 1400px;
+      cursor: pointer;
+      transition: transform 0.5s var(--ease-out-smooth);
+    }
+
+    .envelope-stage:hover {
+      transform: translateY(-4px);
+    }
+
+    .envelope-stage:active {
+      transform: translateY(-1px) scale(0.99);
+    }
+
+    /* Outer Envelope Base with Linen Texture */
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      transform-style: preserve-3d;
+      box-shadow:
+        0 28px 64px rgba(0, 0, 0, 0.62),
+        0 10px 24px rgba(0, 0, 0, 0.4),
+        0 0 0 1px rgba(255, 240, 226, 0.16);
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(120, 82, 60, 0.036) 0px,
+          rgba(120, 82, 60, 0.036) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.05) 0px,
+          rgba(255, 255, 255, 0.05) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(155deg, var(--env-1) 0%, var(--env-2) 56%, var(--env-3) 100%);
+    }
+
+    /* Inner Cavity */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(95, 62, 44, 0.04) 0px,
+          rgba(95, 62, 44, 0.04) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(180deg, #b8947d 0%, #c8a690 48%, #d4b5a0 100%);
+      z-index: 1;
+    }
+
+    /* Front Pocket Flaps */
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      z-index: 4;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .pocket-left {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 50% 52%, 0 100%);
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(120, 82, 60, 0.03) 0px,
+          rgba(120, 82, 60, 0.03) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(135deg, #e7d0c0 0%, #d8baa5 100%);
+      opacity: 0.96;
+    }
+
+    .pocket-right {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(100% 0, 50% 52%, 100% 100%);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(120, 82, 60, 0.03) 0px,
+          rgba(120, 82, 60, 0.03) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(225deg, #e7d0c0 0%, #d4b59f 100%);
+      opacity: 0.96;
+    }
+
+    .pocket-bottom {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 100%, 50% 47%, 100% 100%);
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(110, 74, 54, 0.038) 0px,
+          rgba(110, 74, 54, 0.038) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.045) 0px,
+          rgba(255, 255, 255, 0.045) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(180deg, #e3c8b6 0%, #d6b6a0 100%);
+      filter: drop-shadow(0 -2px 6px rgba(95, 62, 42, 0.14));
+    }
+
+    /* Recipient Text on Lower Front: "To: Ananya" */
+    .recipient-label {
+      position: absolute;
+      bottom: 11%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .recipient-prefix {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(0.95rem, 3vw, 1.15rem);
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .recipient-name {
+      font-family: "Caveat", "Dancing Script", cursive;
+      font-weight: 700;
+      font-size: clamp(1.45rem, 4.8vw, 1.9rem);
+      color: var(--ink);
+      line-height: 1;
+      text-shadow: 0 1px 0 rgba(255, 245, 236, 0.5);
+    }
+
+    /* 3D Top Triangular Flap */
+    .flap-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      z-index: 8;
+      transition: transform 0.8s var(--ease-flap), z-index 0s linear 0.38s;
+      filter: drop-shadow(0 8px 14px rgba(68, 40, 26, 0.28));
+    }
+
+    .scene.is-open .flap-wrap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .flap-face {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 100% 0, 50% 94%);
+      backface-visibility: hidden;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+
+    .flap-front {
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(120, 82, 60, 0.036) 0px,
+          rgba(120, 82, 60, 0.036) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.05) 0px,
+          rgba(255, 255, 255, 0.05) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(175deg, #eed9ca 0%, #e1c6b3 65%, #d3b29b 100%);
+    }
+
+    .flap-back {
+      transform: rotateX(180deg);
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(95, 62, 44, 0.03) 0px,
+          rgba(95, 62, 44, 0.03) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(180deg, #cda991 0%, #dfc2ae 100%);
+    }
+
+    /* Glossy Dark Red Wax Seal */
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      width: clamp(46px, 12vw, 56px);
+      height: clamp(46px, 12vw, 56px);
+      transform: translate(-50%, -50%) scale(1);
+      z-index: 9;
+      border-radius: 47% 53% 49% 51% / 51% 46% 54% 49%;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 195, 195, 0.48) 0%, transparent 34%),
+        radial-gradient(circle at 50% 50%, var(--wax-1) 0%, var(--wax-2) 56%, var(--wax-3) 100%);
+      box-shadow:
+        0 8px 16px rgba(32, 6, 6, 0.54),
+        0 2px 4px rgba(0, 0, 0, 0.36),
+        inset 0 2px 4px rgba(255, 180, 180, 0.32),
+        inset 0 -3px 6px rgba(50, 4, 4, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.38s var(--ease-out-smooth), opacity 0.35s ease, filter 0.35s ease;
+      pointer-events: none;
+    }
+
+    .wax-seal::before {
+      content: "";
+      width: 68%;
+      height: 68%;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 185, 185, 0.25);
+      box-shadow:
+        inset 0 2px 5px rgba(45, 5, 5, 0.62),
+        0 1px 1px rgba(255, 200, 200, 0.16);
+      background: radial-gradient(circle at 40% 35%, #b82525 0%, #861212 85%);
+    }
+
+    .scene.is-open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.25) rotate(14deg);
+      filter: blur(2px);
+    }
+
+    /* Corner Pink Rose SVG */
+    .corner-rose {
+      position: absolute;
+      top: -13%;
+      right: -6%;
+      width: clamp(82px, 21vw, 108px);
+      height: clamp(82px, 21vw, 108px);
+      z-index: 12;
+      pointer-events: none;
+      filter: drop-shadow(0 10px 14px rgba(12, 4, 22, 0.5));
+      transition: transform 0.65s var(--ease-out-smooth);
+    }
+
+    /* Interactive Pill Slider Below Envelope */
+    .slider-container {
+      width: min(90vw, 380px);
+      height: clamp(56px, 8.5vh, 64px);
+      border-radius: 999px;
+      background: rgba(34, 18, 52, 0.76);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--gold-soft);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.44),
+        inset 0 1px 0 rgba(255, 232, 180, 0.14);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .slider-text {
+      font-family: "Dancing Script", cursive;
+      font-weight: 600;
+      font-size: clamp(1.18rem, 4.1vw, 1.42rem);
+      color: var(--gold);
+      padding-left: 54px;
+      padding-right: 16px;
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .slider-thumb {
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      width: clamp(46px, 7vh, 52px);
+      height: clamp(46px, 7vh, 52px);
+      border-radius: 50%;
+      transform: translate3d(0, -50%, 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      z-index: 2;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+      transition: transform 0.35s var(--ease-out-smooth);
+    }
+
+    .slider-thumb.is-dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    .slider-thumb svg {
+      width: 92%;
+      height: 92%;
+      display: block;
+    }
+
+    /* Fullscreen Centered Overlay for the Opened Arabic Letter */
+    .letter-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(14px, 3vh, 28px) 16px;
+      background: rgba(15, 5, 28, 0.52);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    .letter-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Responsive Letter Card (Never clips or overlaps) */
+    .letter-card {
+      width: min(92vw, 460px);
+      max-height: 82dvh;
+      display: flex;
+      flex-direction: column;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(253, 248, 239, 0.98) 100%),
+        var(--letter-bg);
+      border: 1px solid var(--letter-border);
+      border-radius: 16px;
+      padding: clamp(14px, 3.2vw, 22px);
+      box-shadow:
+        0 28px 65px rgba(8, 2, 16, 0.65),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+      transform: translateY(38px) scale(0.94);
+      opacity: 0;
+      transition: transform 0.65s var(--ease-out-smooth), opacity 0.45s ease;
+    }
+
+    .letter-overlay.is-open .letter-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      transition-delay: 0.14s;
+    }
+
+    /* Scrollable Inner Frame */
+    .letter-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid rgba(196, 158, 118, 0.35);
+      border-radius: 10px;
+      padding: clamp(18px, 4.2vw, 26px) clamp(16px, 4.2vw, 24px);
+      background: rgba(255, 252, 247, 0.68);
+      direction: rtl;
+      text-align: right;
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+    }
+
+    .letter-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .letter-scroll::-webkit-scrollbar-thumb {
+      background: rgba(186, 148, 118, 0.48);
+      border-radius: 999px;
+    }
+
+    .letter-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #c28e67;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    .letter-ornament::before,
+    .letter-ornament::after {
+      content: "";
+      height: 1px;
+      width: 44px;
+      background: linear-gradient(90deg, transparent, rgba(194, 142, 103, 0.68), transparent);
+    }
+
+    .letter-title {
+      font-family: "Cairo", sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.2rem, 4.2vw, 1.5rem);
+      color: #8f1f2d;
+      text-align: center;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .letter-body {
+      font-family: "Cairo", sans-serif;
+      font-weight: 600;
+      font-size: clamp(0.95rem, 3.1vw, 1.04rem);
+      line-height: 1.95;
+      color: #462c24;
+    }
+
+    .letter-body p + p {
+      margin-top: 12px;
+    }
+
+    .letter-signature {
+      margin-top: 18px;
+      text-align: left;
+      font-weight: 700;
+      font-size: clamp(0.96rem, 3vw, 1.05rem);
+      color: #7c3840;
+    }
+
+    /* Fixed Non-Overlapping Footer for Close Button */
+    .letter-footer {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: center;
+      padding-top: 14px;
+    }
+
+    .close-btn {
+      font-family: "Dancing Script", cursive;
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: 0.02em;
+      color: var(--gold);
+      background: linear-gradient(135deg, #2b1246 0%, #19092c 100%);
+      border: 1px solid var(--gold-soft);
+      border-radius: 999px;
+      padding: 8px 34px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(20, 7, 36, 0.3);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .close-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(20, 7, 36, 0.4);
+      background: linear-gradient(135deg, #371759 0%, #220c3b 100%);
+    }
+
+    .close-btn:active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Twinkling Starfield -->
+  <div class="stars-layer" id="starsLayer" aria-hidden="true"></div>
+
+  <!-- Soft Falling Rose Petals -->
+  <div class="petals-layer" id="petalsLayer" aria-hidden="true"></div>
+
+  <!-- Main Envelope Scene (100% English UI) -->
+  <main class="scene" id="scene">
+    <header class="heading-wrap">
+      <h1 class="top-heading">Something I needed to say</h1>
+    </header>
+
+    <!-- Envelope Stage (Click anywhere to open) -->
+    <section
+      class="envelope-stage"
+      id="envelopeStage"
+      role="button"
+      tabindex="0"
+      aria-label="Tap the envelope to open the apology letter"
+    >
+      <div class="envelope">
+        <div class="envelope-back"></div>
+
+        <!-- Front Pocket Folds -->
+        <div class="envelope-front" aria-hidden="true">
+          <div class="pocket-left"></div>
+          <div class="pocket-right"></div>
+          <div class="pocket-bottom"></div>
+        </div>
+
+        <!-- Recipient Label -->
+        <div class="recipient-label" aria-hidden="true">
+          <span class="recipient-prefix">To:</span>
+          <span class="recipient-name">Hamoudi</span>
+        </div>
+
+        <!-- 3D Top Triangular Flap -->
+        <div class="flap-wrap" aria-hidden="true">
+          <div class="flap-face flap-front"></div>
+          <div class="flap-face flap-back"></div>
+        </div>
+
+        <!-- Glossy Red Wax Seal -->
+        <div class="wax-seal" aria-hidden="true"></div>
+
+        <!-- Detailed Inline SVG Pink Rose with Green Leaves -->
+        <div class="corner-rose" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="petalOuter" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#ffd1e1" />
+                <stop offset="55%" stop-color="#eb7ca3" />
+                <stop offset="100%" stop-color="#b83b6a" />
+              </radialGradient>
+              <radialGradient id="petalMid" cx="48%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#ffbdd3" />
+                <stop offset="60%" stop-color="#e15f8c" />
+                <stop offset="100%" stop-color="#9e2654" />
+              </radialGradient>
+              <radialGradient id="petalCore" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#d63d73" />
+                <stop offset="70%" stop-color="#9b1d4a" />
+                <stop offset="100%" stop-color="#690e30" />
+              </radialGradient>
+              <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#88aa88" />
+                <stop offset="100%" stop-color="#486649" />
+              </linearGradient>
+            </defs>
+
+            <!-- Leaves -->
+            <path d="M36 66 C18 68, 12 80, 14 86 C26 84, 38 78, 44 70 Z" fill="url(#leafGrad)" />
+            <path d="M42 74 C28 84, 24 96, 28 101 C38 96, 46 86, 48 76 Z" fill="url(#leafGrad)" opacity="0.9" />
+            <path d="M78 72 C92 78, 99 88, 96 95 C86 91, 78 82, 74 74 Z" fill="url(#leafGrad)" opacity="0.88" />
+
+            <!-- Outer Petals -->
+            <path
+              d="M60 18 C78 14, 94 26, 92 42 C108 46, 112 66, 98 78 C96 94, 78 104, 62 98 C46 104, 28 94, 26 78 C12 66, 16 46, 32 42 C30 26, 44 14, 60 18 Z"
+              fill="url(#petalOuter)"
+            />
+
+            <!-- Middle Petals -->
+            <path
+              d="M60 28 C74 26, 86 38, 82 52 C92 58, 88 78, 74 82 C66 90, 52 90, 44 82 C30 78, 28 58, 38 52 C34 38, 46 26, 60 28 Z"
+              fill="url(#petalMid)"
+            />
+            <path d="M42 40 C56 30, 74 36, 78 52 C68 48, 52 50, 42 40 Z" fill="#ffd6e5" opacity="0.6" />
+            <path d="M80 62 C78 78, 60 88, 44 76 C56 80, 72 74, 80 62 Z" fill="#ffc6da" opacity="0.45" />
+
+            <!-- Inner Spiral Core -->
+            <circle cx="60" cy="56" r="18" fill="url(#petalCore)" />
+            <path
+              d="M52 52 C56 44, 68 46, 68 56 C68 65, 56 68, 50 61 C46 55, 52 46, 60 47 C65 48, 66 55, 60 58"
+              stroke="#ffd0e1"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              fill="none"
+              opacity="0.88"
+            />
+            <path
+              d="M44 58 C44 45, 58 38, 71 44 C80 48, 80 64, 68 70"
+              stroke="#ffb3ce"
+              stroke-width="2"
+              stroke-linecap="round"
+              fill="none"
+              opacity="0.65"
+            />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide the Rose Pill Bar -->
+    <div class="slider-container" id="sliderTrack" aria-label="Slide the rose to open">
+      <div
+        class="slider-thumb"
+        id="sliderThumb"
+        role="slider"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="miniRoseOuter" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#ffd5e4" />
+              <stop offset="60%" stop-color="#ea79a1" />
+              <stop offset="100%" stop-color="#b53767" />
+            </radialGradient>
+            <radialGradient id="miniRoseCore" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#d63d73" />
+              <stop offset="100%" stop-color="#7c133b" />
+            </radialGradient>
+          </defs>
+          <path
+            d="M50 12 C66 8, 80 20, 78 36 C92 40, 96 58, 82 70 C80 84, 64 92, 50 86 C36 92, 20 84, 18 70 C4 58, 8 40, 22 36 C20 20, 34 8, 50 12 Z"
+            fill="url(#miniRoseOuter)"
+          />
+          <circle cx="50" cy="49" r="18" fill="url(#miniRoseCore)" />
+          <path
+            d="M42 46 C46 38, 58 40, 58 49 C58 58, 46 60, 41 53 C38 48, 44 41, 50 42 C55 43, 55 49, 50 51"
+            stroke="#ffd4e4"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            fill="none"
+          />
+        </svg>
+      </div>
+      <span class="slider-text" id="sliderText">Slide the rose to open &rarr;</span>
+    </div>
+  </main>
+
+  <!-- Centered Responsive Overlay for the Arabic Apology Letter -->
+  <div class="letter-overlay" id="letterOverlay" aria-hidden="true">
+    <article class="letter-card" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+      <div class="letter-scroll">
+        <div class="letter-ornament" aria-hidden="true">✿</div>
+        <h2 class="letter-title" id="letterTitle">انا اسفه اوي يا حمودي</h2>
+        <div class="letter-body">
+          <p>
+            انا اسفه اوي يا حمودي انا عارفه اني ساعات بزعلك  وبضايقك بس بجد مش ببقي قاصده دا وببقي زعلانه اوي وانت متدايق مني
+          </p>
+          <p>
+            بحبك اوي ياروحي وبعشقك يا احلي حاجة حصلت لي في حياتي وعاوزه كل يوم ابقي اقرب ليك اكتر من اليوم الي قبله واحطك جوا قلبي
+          </p>
+        </div>
+        <div class="letter-signature">بحبككككككككك</div>
+      </div>
+
+      <div class="letter-footer">
+        <button type="button" class="close-btn" id="closeBtn">Close</button>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      const scene = document.getElementById("scene");
+      const envelopeStage = document.getElementById("envelopeStage");
+      const letterOverlay = document.getElementById("letterOverlay");
+      const closeBtn = document.getElementById("closeBtn");
+      const starsLayer = document.getElementById("starsLayer");
+      const petalsLayer = document.getElementById("petalsLayer");
+      const sliderTrack = document.getElementById("sliderTrack");
+      const sliderThumb = document.getElementById("sliderThumb");
+      const sliderText = document.getElementById("sliderText");
+
+      let isOpen = false;
+      let isDragging = false;
+      let startX = 0;
+      let currentOffset = 0;
+      let petalTimer = null;
+
+      /* Generate Twinkling Starfield */
+      function initStars() {
+        const count = window.innerWidth < 600 ? 36 : 56;
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const star = document.createElement("span");
+          star.className = "star";
+          const size = Math.random() < 0.25 ? Math.random() * 2.4 + 2 : Math.random() * 1.5 + 0.8;
+          star.style.width = `${size}px`;
+          star.style.height = `${size}px`;
+          star.style.left = `${Math.random() * 100}%`;
+          star.style.top = `${Math.random() * 100}%`;
+          star.style.setProperty("--duration", `${(Math.random() * 4 + 2.5).toFixed(2)}s`);
+          star.style.setProperty("--delay", `${(Math.random() * 5).toFixed(2)}s`);
+          star.style.setProperty("--max-opacity", `${(Math.random() * 0.65 + 0.25).toFixed(2)}`);
+          fragment.appendChild(star);
+        }
+        starsLayer.appendChild(fragment);
+      }
+
+      /* Spawn Soft Falling Rose Petals */
+      function spawnPetal() {
+        const petal = document.createElement("span");
+        petal.className = "petal";
+        petal.style.left = `${Math.random() * 100}%`;
+        petal.style.setProperty("--fall-duration", `${(Math.random() * 3.5 + 5.2).toFixed(2)}s`);
+        petal.style.setProperty("--fall-delay", `${(Math.random() * 0.8).toFixed(2)}s`);
+        petal.style.setProperty("--drift-x", `${(Math.random() * 180 - 90).toFixed(0)}px`);
+        petal.style.setProperty("--spin", `${(Math.random() * 460 + 200).toFixed(0)}deg`);
+        petal.style.setProperty("--petal-scale", `${(Math.random() * 0.65 + 0.65).toFixed(2)}`);
+        petalsLayer.appendChild(petal);
+
+        setTimeout(() => {
+          petal.remove();
+        }, 9800);
+      }
+
+      function startPetals() {
+        for (let i = 0; i < 14; i++) {
+          setTimeout(spawnPetal, i * 140);
+        }
+        clearInterval(petalTimer);
+        petalTimer = setInterval(() => {
+          if (isOpen) spawnPetal();
+        }, 680);
+      }
+
+      function stopPetals() {
+        clearInterval(petalTimer);
+        petalTimer = null;
+      }
+
+      /* Open & Close Envelope */
+      function openEnvelope() {
+        if (isOpen) return;
+        isOpen = true;
+        scene.classList.add("is-open");
+        letterOverlay.classList.add("is-open");
+        letterOverlay.setAttribute("aria-hidden", "false");
+        startPetals();
+      }
+
+      function closeEnvelope(event) {
+        if (event) event.stopPropagation();
+        isOpen = false;
+        letterOverlay.classList.remove("is-open");
+        letterOverlay.setAttribute("aria-hidden", "true");
+        scene.classList.remove("is-open");
+        stopPetals();
+        resetSlider();
+      }
+
+      function getMaxSlide() {
+        return Math.max(0, sliderTrack.clientWidth - sliderThumb.offsetWidth - 12);
+      }
+
+      function resetSlider() {
+        currentOffset = 0;
+        sliderThumb.classList.remove("is-dragging");
+        sliderThumb.style.transform = `translate3d(0px, -50%, 0)`;
+        sliderThumb.setAttribute("aria-valuenow", "0");
+        sliderText.style.opacity = "1";
+      }
+
+      /* Envelope Click & Keyboard Support */
+      envelopeStage.addEventListener("click", () => {
+        if (!isOpen) openEnvelope();
+      });
+
+      envelopeStage.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && !isOpen) {
+          e.preventDefault();
+          openEnvelope();
+        }
+      });
+
+      closeBtn.addEventListener("click", closeEnvelope);
+
+      /* Close when tapping backdrop outside the card */
+      letterOverlay.addEventListener("click", (e) => {
+        if (e.target === letterOverlay) closeEnvelope();
+      });
+
+      /* Pointer Drag Logic for Rose Slider */
+      function onDragStart(clientX) {
+        if (isOpen) return;
+        isDragging = true;
+        startX = clientX - currentOffset;
+        sliderThumb.classList.add("is-dragging");
+      }
+
+      function onDragMove(clientX) {
+        if (!isDragging || isOpen) return;
+        const maxSlide = getMaxSlide();
+        let nextX = clientX - startX;
+        nextX = Math.max(0, Math.min(nextX, maxSlide));
+        currentOffset = nextX;
+
+        sliderThumb.style.transform = `translate3d(${nextX}px, -50%, 0)`;
+        const progress = maxSlide > 0 ? nextX / maxSlide : 0;
+        sliderThumb.setAttribute("aria-valuenow", Math.round(progress * 100));
+        sliderText.style.opacity = String(Math.max(0.15, 1 - progress * 1.35));
+
+        if (progress >= 0.72) {
+          isDragging = false;
+          sliderThumb.classList.remove("is-dragging");
+          sliderThumb.style.transform = `translate3d(${maxSlide}px, -50%, 0)`;
+          openEnvelope();
+        }
+      }
+
+      function onDragEnd() {
+        if (!isDragging) return;
+        isDragging = false;
+        if (!isOpen) resetSlider();
+      }
+
+      sliderThumb.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        onDragStart(e.clientX);
+      });
+      window.addEventListener("mousemove", (e) => onDragMove(e.clientX));
+      window.addEventListener("mouseup", onDragEnd);
+
+      sliderThumb.addEventListener(
+        "touchstart",
+        (e) => {
+          if (e.touches.length > 0) {
+            onDragStart(e.touches[0].clientX);
+          }
+        },
+        { passive: true }
+      );
+      window.addEventListener(
+        "touchmove",
+        (e) => {
+          if (isDragging && e.touches.length > 0) {
+            onDragMove(e.touches[0].clientX);
+          }
+        },
+        { passive: true }
+      );
+      window.addEventListener("touchend", onDragEnd);
+      window.addEventListener("touchcancel", onDragEnd);
+
+      initStars();
+    })();
+  </script>
+</body>
+</html>
